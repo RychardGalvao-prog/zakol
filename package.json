@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run --project unit",
+    "test:rls": "vitest run --project rls"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",
