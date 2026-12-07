@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { aoExpirar, queryClient } from '../data/consultas'
-import { useSessao } from '../features/auth/useSessao'
+import { encerrarSessaoLocal, useSessao } from '../features/auth/useSessao'
 import { Esqueleto } from '../ui/Esqueleto'
 
 /** Envolve as rotas que exigem login. Sem sessão vai para /entrar; sessão vencida avisa o motivo. */
@@ -15,6 +15,7 @@ export function Protegida() {
       aoExpirar(() => {
         queryClient.clear()
         setExpirou(true)
+        void encerrarSessaoLocal()
       }),
     [],
   )

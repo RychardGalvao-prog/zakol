@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { supabase } from '../../data/supabase'
 import { Botao } from '../../ui/Botao'
 import { ErroRede } from '../../ui/ErroRede'
-import icone from './icone.png'
+import icone from './icone.webp'
 import { useSessao } from './useSessao'
 
 const esquema = z.object({
@@ -13,7 +13,7 @@ const esquema = z.object({
 })
 
 type Erros = { email?: string; senha?: string }
-type Falha = 'credencial' | 'rede' | null
+type Falha = 'credencial' | 'limite' | 'rede' | 'outro' | null
 
 function destinoSeguro(de: unknown): string {
   return typeof de === 'string' && de.startsWith('/') && !de.startsWith('//') && !de.startsWith('/entrar') ? de : '/'
@@ -37,8 +37,7 @@ export function Entrar() {
 
   const expirou = params.get('motivo') === 'expirou'
 
-  // Com sessão vencida o supabase pode ainda guardar a antiga; não pula a tela.
-  if (userId && !enviando && !expirou) return <Navigate to={destino} replace />
+  if (userId && !enviando) return <Navigate to={destino} replace />
 
   async function enviar(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -57,7 +56,10 @@ export function Entrar() {
       const { error } = await supabase.auth.signInWithPassword({ email: lido.data.email, password: lido.data.senha })
       if (error) {
         const semRede = error.name === 'AuthRetryableFetchError' || !error.status
-        setFalha(semRede ? 'rede' : 'credencial')
+        if (semRede) setFalha('rede')
+        else if (error.status === 429) setFalha('limite')
+        else if (error.status === 400 || error.code === 'invalid_credentials') setFalha('credencial')
+        else setFalha('outro')
         return
       }
       navigate(destino, { replace: true })
@@ -75,7 +77,7 @@ export function Entrar() {
         alt="Zakol, um Z sobre moedas e um calendário"
         width={112}
         height={112}
-        className="mb-8 size-28 self-start rounded-[22%]"
+        className="mb-8 size-28 self-start"
       />
       <h1 className="font-serif text-[40px] leading-[1.05]">
         Entrar no <em className="text-acento-txt">Zakol</em>
@@ -134,6 +136,16 @@ export function Entrar() {
         {falha === 'credencial' && (
           <p role="alert" className="text-[15px] font-medium text-alerta">
             E-mail ou senha incorretos
+          </p>
+        )}
+        {falha === 'limite' && (
+          <p role="alert" className="text-[15px] font-medium text-alerta">
+            Muitas tentativas. Espere um pouco e tente de novo.
+          </p>
+        )}
+        {falha === 'outro' && (
+          <p role="alert" className="text-[15px] font-medium text-alerta">
+            Não deu para entrar agora. Tente de novo.
           </p>
         )}
         {falha === 'rede' && <ErroRede onTentar={() => enviar({ preventDefault() {} } as SyntheticEvent<HTMLFormElement>)} tentando={enviando} />}
