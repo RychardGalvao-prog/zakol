@@ -30,7 +30,7 @@ create or replace function public.toca_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if tg_op = 'INSERT' then
     if new.updated_at is null then
@@ -47,7 +47,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 -- ---------------------------------------------------------------------------
 -- perfis (privado, uma linha por usuario; a chave e o proprio auth.uid())
