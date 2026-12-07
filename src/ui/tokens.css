@@ -1,52 +1,39 @@
 @import 'tailwindcss';
 
-/* Tema escuro é o padrão. Valores da seção 11 do SDD. */
+/*
+  Valores da seção 11 do SDD. Cada token tem os dois temas num lugar só: light-dark(claro, escuro).
+  O tema escuro é o padrão; o sistema claro vale a menos que o usuário escolha escuro;
+  data-tema na raiz (tema.ts) manda sobre o sistema.
+*/
 :root {
-  --fundo: #0e3b3a;
-  --sup: #134644;
-  --sup2: #185250;
-  --linha: #24605d;
-  --texto: #ede6d6;
-  --texto2: #a9c2bc;
-  --acento: #ff8a3d;
-  --acento-txt: #ff8a3d;
-  --sobre-acento: #0e3b3a;
-  --arco-b: #5e8c86;
-  --trilho: #1e5250;
-  --alerta: #ff9c8a;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
   color-scheme: dark;
+  --fundo: light-dark(#e4ecea, #0e3b3a);
+  --sup: light-dark(#f2f6f5, #134644);
+  --sup2: light-dark(#d7e3e0, #185250);
+  --linha: light-dark(#bfd0cc, #24605d);
+  --texto: light-dark(#0e3b3a, #ede6d6);
+  --texto2: light-dark(#3f6461, #a9c2bc);
+  --acento: #ff8a3d;
+  --acento-txt: light-dark(#a84812, #ff8a3d);
+  --sobre-acento: #0e3b3a;
+  --arco-b: light-dark(#7fa7a1, #5e8c86);
+  --arco-dois: light-dark(#7a5e00, #e8c547);
+  --trilho: light-dark(#cbdad7, #1e5250);
+  --alerta: light-dark(#a8321f, #ff9c8a);
 }
 
-/* Sistema claro, a menos que o usuário tenha escolhido escuro. */
 @media (prefers-color-scheme: light) {
-  :root:not([data-tema='escuro']) {
-    --fundo: #e4ecea;
-    --sup: #f2f6f5;
-    --sup2: #d7e3e0;
-    --linha: #bfd0cc;
-    --texto: #0e3b3a;
-    --texto2: #3f6461;
-    --acento-txt: #a84812;
-    --arco-b: #7fa7a1;
-    --trilho: #cbdad7;
-    --alerta: #a8321f;
+  :root {
     color-scheme: light;
   }
 }
 
-[data-tema='claro'] {
-  --fundo: #e4ecea;
-  --sup: #f2f6f5;
-  --sup2: #d7e3e0;
-  --linha: #bfd0cc;
-  --texto: #0e3b3a;
-  --texto2: #3f6461;
-  --acento-txt: #a84812;
-  --arco-b: #7fa7a1;
-  --trilho: #cbdad7;
-  --alerta: #a8321f;
+:root[data-tema='claro'] {
   color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -60,8 +47,12 @@
   --color-acento-txt: var(--acento-txt);
   --color-sobre-acento: var(--sobre-acento);
   --color-arco-b: var(--arco-b);
+  --color-arco-dois: var(--arco-dois);
   --color-trilho: var(--trilho);
   --color-alerta: var(--alerta);
+}
+
+@theme {
   --font-serif: 'Instrument Serif', serif;
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --ease-ponteiro: cubic-bezier(0.2, 0, 0, 1);
@@ -71,16 +62,18 @@ html,
 body {
   background: var(--fundo);
   color: var(--texto);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
 }
 
+/* Com movimento reduzido, transições e animações ficam só na opacidade e sem duração perceptível. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-property: opacity !important;
     animation-duration: 0.01ms !important;
-    transform: none !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

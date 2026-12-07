@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { AvisoHost } from '../ui/Aviso'
 import { MODULOS } from './modulos'
 
 export function Casca() {
@@ -15,7 +16,7 @@ export function Casca() {
             to={caminho}
             end={caminho === '/'}
             className={({ isActive }) =>
-              `flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition-colors duration-[160ms] ease-ponteiro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base ${
+              `flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium transition-colors duration-[160ms] ease-ponteiro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento-txt lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base ${
                 isActive ? 'text-texto' : 'text-texto2'
               }`
             }
@@ -32,6 +33,7 @@ export function Casca() {
       <main className="mx-auto w-full max-w-120 px-5 pt-6 pb-28 lg:max-w-none lg:flex-1 lg:px-12 lg:pb-12">
         <Outlet />
       </main>
+      <AvisoHost />
     </div>
   )
 }

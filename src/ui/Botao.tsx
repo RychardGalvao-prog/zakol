@@ -9,9 +9,9 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const base =
   'inline-flex h-14 w-full items-center justify-center rounded-full px-6 text-[17px] font-semibold ' +
-  'transition-transform duration-[160ms] ease-ponteiro active:scale-[.98] ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento ' +
-  'disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100'
+  'transition-transform duration-[160ms] ease-ponteiro motion-safe:active:scale-[.98] ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento-txt ' +
+  'disabled:cursor-not-allowed disabled:opacity-60 disabled:motion-safe:active:scale-100'
 
 const porVariante: Record<Variante, string> = {
   principal: 'bg-acento text-sobre-acento',
