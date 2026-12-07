@@ -1,7 +1,5 @@
 -- Zakol, migracao 0001: base, perfis e guarda de update antigo (SDD secao 12).
 
-create extension if not exists pgcrypto;
-
 -- ---------------------------------------------------------------------------
 -- Guarda de atualizacao antiga.
 -- O cliente SEMPRE envia updated_at (a hora em que ele fez a mudanca), para que
@@ -21,25 +19,35 @@ begin
 end;
 $$;
 
--- Carimbo de updated_at. No insert, preenche se vier vazio. No update, se o
--- cliente nao mudou updated_at, o banco carimba agora; se mudou (e passou na
--- guarda acima), mantem o valor do cliente.
+-- Carimbo de updated_at e created_at, generico para todas as tabelas (exige
+-- as colunas created_at e updated_at).
+-- Insert: preenche updated_at se vier vazio.
+-- Update: created_at e imutavel; se o cliente nao mudou updated_at, o banco
+-- carimba agora; se mudou (e passou na guarda acima), mantem o valor do cliente.
+-- Em ambos, um updated_at mais de 2 minutos no futuro vira agora, para um
+-- relogio errado nao travar escritas futuras (a guarda compararia com ele).
 create or replace function public.toca_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $$
+as $
 begin
   if tg_op = 'INSERT' then
     if new.updated_at is null then
       new.updated_at := pg_catalog.now();
     end if;
-  elsif new.updated_at is not distinct from old.updated_at then
+  else
+    new.created_at := old.created_at;
+    if new.updated_at is not distinct from old.updated_at then
+      new.updated_at := pg_catalog.now();
+    end if;
+  end if;
+  if new.updated_at > pg_catalog.now() + interval '2 minutes' then
     new.updated_at := pg_catalog.now();
   end if;
   return new;
 end;
-$$;
+$;
 
 -- ---------------------------------------------------------------------------
 -- perfis (privado, uma linha por usuario; a chave e o proprio auth.uid())
@@ -53,9 +61,9 @@ create table if not exists public.perfis (
   tema text not null default 'sistema' check (tema in ('sistema', 'claro', 'escuro')),
   salario_referencia_centavos bigint check (salario_referencia_centavos >= 0),
   horas_trabalho_mes integer check (horas_trabalho_mes > 0 and horas_trabalho_mes <= 744),
-  modulos jsonb not null default '[]'::jsonb,
+  modulos jsonb not null default '[]'::jsonb check (jsonb_typeof(modulos) = 'array'),
   cor text check (cor ~ '^#[0-9a-fA-F]{6}$'),
-  regra_divisao jsonb
+  regra_divisao jsonb check (regra_divisao is null or jsonb_typeof(regra_divisao) = 'object')
 );
 
 -- Gatilhos BEFORE do mesmo evento rodam em ordem alfabetica pelo nome. O prefixo
@@ -76,8 +84,7 @@ create trigger b_perfis_toca_updated_at
 -- ---------------------------------------------------------------------------
 alter table public.perfis enable row level security;
 
-revoke all on public.perfis from anon;
-revoke delete on public.perfis from authenticated;
+revoke all on public.perfis from anon, authenticated;
 grant select, insert, update on public.perfis to authenticated;
 
 drop policy if exists perfis_select on public.perfis;
