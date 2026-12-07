@@ -4,7 +4,7 @@ import type { Centavos, Ciclo, DataISO, GastoDominio, PoteCiclo } from './tipos'
 const soma = (xs: Centavos[]): Centavos => xs.reduce((a, b) => a + b, 0)
 
 function contaNoOrcamento(g: GastoDominio): boolean {
-  return (g.origem === 'normal' || g.origem === 'caixinha') && !g.parcelado && !g.apagado
+  return g.origem !== 'fixa' && !g.parcelado && !g.apagado
 }
 
 function noCiclo(d: DataISO, ciclo: Ciclo): boolean {
@@ -19,7 +19,7 @@ export function resumoHoje(potes: PoteCiclo[], gastos: GastoDominio[], hoje: Dat
   )
   const gastoAntes = soma(validos.filter((g) => g.data < hoje).map((g) => g.valorCentavos))
   const gastoHoje = soma(validos.filter((g) => g.data === hoje).map((g) => g.valorCentavos))
-  const dias = diasRestantes(hoje, ciclo)
+  const dias = Math.max(1, diasRestantes(hoje, ciclo))
   return {
     hojeDisponivel: Math.floor((D - gastoAntes) / dias) - gastoHoje,
     gastoHoje,

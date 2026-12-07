@@ -68,3 +68,22 @@ describe('fecharCiclo', () => {
       { A: 6000, B: 1000, C: 5500 })).toEqual({ voltaParaSemDestino: 4000, estouro: 2500, acumulado: { B: 4000 } })
   })
 })
+
+describe('resumoHoje reforcos', () => {
+  it('acerto e ajuda sao gasto real do pote', () => {
+    const gs = [g(1000, '2026-12-04', { origem: 'acerto' }), g(500, '2026-12-04', { origem: 'ajuda' })]
+    expect(resumoHoje([dia], gs, '2026-12-04', ciclo).hojeDisponivel).toBe(1500)
+    expect(gastoPorPote(gs, ciclo)).toEqual({ p: 1500 })
+  })
+  it('hoje depois do fim do ciclo nao divide por zero nem negativo', () => {
+    const r = resumoHoje([dia], [], '2026-12-20', ciclo)
+    expect(r.diasRestantes).toBe(1)
+    expect(r.hojeDisponivel).toBe(30000)
+  })
+  it('arredonda para baixo', () => {
+    const c = { inicio: '2026-12-01', fim: '2026-12-13' }
+    const p = { ...dia, limite: 1000 }
+    expect(resumoHoje([p], [], '2026-12-11', c).hojeDisponivel).toBe(333)
+    expect(resumoHoje([p], [g(2000, '2026-12-05')], '2026-12-11', c).hojeDisponivel).toBe(-334)
+  })
+})
