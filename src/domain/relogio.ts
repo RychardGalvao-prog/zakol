@@ -36,3 +36,21 @@ export function horaEmTexto(hora: number): string {
   const min = Math.round(hora * 60) % (24 * 60)
   return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 }
+
+type Faixa = Pick<BlocoRelogio, 'ini' | 'fim'>
+
+/** Duração em horas; um bloco que passa da meia-noite (22h às 2h) dura 4 h. */
+export function duracaoBloco({ ini, fim }: Faixa): number {
+  return fim > ini ? fim - ini : fim + 24 - ini
+}
+
+/**
+ * Onde o bloco está em relação a agora (hora decimal).
+ * Bloco que passa da meia-noite está acontecendo depois do início ou antes do fim;
+ * fora disso, a parte da madrugada já passou.
+ */
+export function situacaoBloco({ ini, fim }: Faixa, agoraH: number): 'passado' | 'agora' | 'futuro' {
+  if (fim <= ini) return agoraH >= ini || agoraH < fim ? 'agora' : 'passado'
+  if (agoraH >= fim) return 'passado'
+  return agoraH >= ini ? 'agora' : 'futuro'
+}

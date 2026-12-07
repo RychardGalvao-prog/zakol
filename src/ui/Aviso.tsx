@@ -42,6 +42,9 @@ export function AvisoHost() {
   }
 
   useEffect(() => {
+    // Aviso novo começa sem pausa: o anterior pode ter saído com o mouse ou o foco em cima,
+    // e aí pointerleave e blur nunca chegam.
+    pausado.current = false
     if (!aviso) return
     agendar()
     return () => clearTimeout(timer.current)

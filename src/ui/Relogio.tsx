@@ -1,6 +1,14 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { caminhoArco, horaEmTexto, pontoNoAnel, type BlocoRelogio, type TipoBloco } from '../domain/relogio'
+import {
+  caminhoArco,
+  duracaoBloco,
+  horaEmTexto,
+  pontoNoAnel,
+  situacaoBloco,
+  type BlocoRelogio,
+  type TipoBloco,
+} from '../domain/relogio'
 
 // Geometria do protótipo aprovado: anel de raio 118 num quadro de 310, com folga para os rótulos.
 const C = 155
@@ -32,9 +40,9 @@ type Props = {
 const faixa = (b: BlocoRelogio) => `${horaEmTexto(b.ini)} às ${horaEmTexto(b.fim)}`
 
 function situacao(b: BlocoRelogio, agoraH: number): string {
-  if (b.fim <= agoraH) return b.cumprido ? 'cumprido' : 'não marcado'
-  if (b.ini <= agoraH) return 'agora'
-  return ''
+  const s = situacaoBloco(b, agoraH)
+  if (s === 'passado') return b.cumprido ? 'cumprido' : 'não marcado'
+  return s === 'agora' ? 'agora' : ''
 }
 
 export function Relogio({ blocos, agora, gastos, centro }: Props) {
@@ -71,7 +79,7 @@ export function Relogio({ blocos, agora, gastos, centro }: Props) {
           <Arco
             key={b.id}
             bloco={b}
-            passado={b.fim <= agoraH}
+            passado={situacaoBloco(b, agoraH) === 'passado'}
             onMostrar={() => mostrar(b)}
             onTecla={(e) => teclar(e, b)}
           />
@@ -159,7 +167,9 @@ type ArcoProps = {
 }
 
 function Arco({ bloco, passado, onMostrar, onTecla }: ArcoProps) {
-  const d = caminhoArco(bloco.ini + FOLGA, bloco.fim - FOLGA, R, C)
+  // A folga entre vizinhos só entra se sobrar arco; senão um bloco curto viraria o anel inteiro.
+  const folga = duracaoBloco(bloco) > 2 * FOLGA ? FOLGA : 0
+  const d = caminhoArco(bloco.ini + folga, bloco.fim - folga, R, C)
   return (
     <g
       role="button"

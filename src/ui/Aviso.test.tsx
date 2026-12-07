@@ -36,3 +36,18 @@ test('aviso novo substitui o anterior', async () => {
   expect(screen.getByText('segundo')).toBeInTheDocument()
   await sumiu('primeiro')
 })
+
+test('apagar, desfazer com o mouse e apagar de novo: o segundo aviso ainda some sozinho', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  render(<AvisoHost />)
+  act(() => avisar('Gasto apagado', { desfazer: () => {} }))
+  const botao = screen.getByRole('button', { name: 'Desfazer' })
+  // O mouse entra e o foco vai para o botao; o aviso some antes de qualquer pointerleave ou blur.
+  fireEvent.pointerEnter(botao.parentElement!)
+  fireEvent.focus(botao)
+  fireEvent.click(botao)
+  act(() => avisar('Gasto apagado de novo', { desfazer: () => {} }))
+  act(() => vi.advanceTimersByTime(5000))
+  vi.useRealTimers()
+  await sumiu('Gasto apagado de novo')
+})

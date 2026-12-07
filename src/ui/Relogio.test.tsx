@@ -75,3 +75,41 @@ test('relogio sem blocos ainda mostra o centro', () => {
   expect(screen.getByText('R$ 20,00')).toBeInTheDocument()
   expect(screen.queryAllByRole('button')).toHaveLength(0)
 })
+
+describe('bloco que passa da meia-noite', () => {
+  const sono: BlocoRelogio[] = [{ id: 'z', ini: 22 + 40 / 60, fim: 5.5, nome: 'Dormir', tipo: 'livre' }]
+  const opacidade = () => screen.getByRole('button', { name: /Dormir/ }).querySelector('[data-arco]')
+  const item = () => within(screen.getByRole('list', { name: 'Blocos de hoje' })).getByRole('listitem').textContent
+
+  test('as 23:00 esta acontecendo', () => {
+    render(<Relogio blocos={sono} agora={23 * 60} gastos={[]} centro={null} />)
+    expect(opacidade()).toHaveStyle({ opacity: '1' })
+    expect(item()).toBe('Dormir, das 22:40 às 05:30, agora')
+  })
+
+  test('as 02:00 esta acontecendo', () => {
+    render(<Relogio blocos={sono} agora={2 * 60} gastos={[]} centro={null} />)
+    expect(opacidade()).toHaveStyle({ opacity: '1' })
+    expect(item()).toBe('Dormir, das 22:40 às 05:30, agora')
+  })
+
+  test('as 06:00 ja passou', () => {
+    render(<Relogio blocos={sono} agora={6 * 60} gastos={[]} centro={null} />)
+    expect(opacidade()).toHaveStyle({ opacity: '0.45' })
+    expect(item()).toBe('Dormir, das 22:40 às 05:30, não marcado')
+  })
+})
+
+test('bloco curto vira um arco curto, nunca o anel inteiro', () => {
+  const curtos: BlocoRelogio[] = [
+    { id: 'c', ini: 10, fim: 10 + 3 / 60, nome: 'Cafe', tipo: 'livre' },
+    { id: 'd', ini: 11, fim: 11 + 4.8 / 60, nome: 'Ligacao', tipo: 'livre' },
+  ]
+  render(<Relogio blocos={curtos} agora={8 * 60} gastos={[]} centro={null} />)
+  for (const nome of [/Cafe/, /Ligacao/]) {
+    const d = screen.getByRole('button', { name: nome }).querySelector('[data-arco]')!.getAttribute('d')!
+    expect(d).toMatch(/ 0 0 1 /)
+    const [x1, y1, x2, y2] = d.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => [0, 1, 7, 8].includes(i))
+    expect(Math.hypot(x2! - x1!, y2! - y1!)).toBeLessThan(5)
+  }
+})
