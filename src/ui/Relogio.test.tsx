@@ -98,6 +98,12 @@ describe('bloco que passa da meia-noite', () => {
     expect(opacidade()).toHaveStyle({ opacity: '0.45' })
     expect(item()).toBe('Dormir, das 22:40 às 05:30, não marcado')
   })
+
+  test('as 20:00 ainda vai acontecer', () => {
+    render(<Relogio blocos={sono} agora={20 * 60} gastos={[]} centro={null} />)
+    expect(opacidade()).toHaveStyle({ opacity: '1' })
+    expect(item()).toBe('Dormir, das 22:40 às 05:30')
+  })
 })
 
 test('bloco curto vira um arco curto, nunca o anel inteiro', () => {

@@ -47,10 +47,14 @@ export function duracaoBloco({ ini, fim }: Faixa): number {
 /**
  * Onde o bloco está em relação a agora (hora decimal).
  * Bloco que passa da meia-noite está acontecendo depois do início ou antes do fim;
- * fora disso, a parte da madrugada já passou.
+ * no intervalo entre o fim e o início, a primeira metade é a madrugada que passou
+ * e a segunda metade é o bloco de hoje à noite, que ainda vem.
  */
 export function situacaoBloco({ ini, fim }: Faixa, agoraH: number): 'passado' | 'agora' | 'futuro' {
-  if (fim <= ini) return agoraH >= ini || agoraH < fim ? 'agora' : 'passado'
+  if (fim <= ini) {
+    if (agoraH >= ini || agoraH < fim) return 'agora'
+    return agoraH < (fim + ini) / 2 ? 'passado' : 'futuro'
+  }
   if (agoraH >= fim) return 'passado'
   return agoraH >= ini ? 'agora' : 'futuro'
 }

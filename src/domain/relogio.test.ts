@@ -43,3 +43,10 @@ test('duracao conta a virada da meia-noite', () => {
   expect(duracaoBloco({ ini: 22, fim: 2 })).toBe(4)
   expect(duracaoBloco({ ini: 10, fim: 10.05 })).toBeCloseTo(0.05)
 })
+
+test('bloco da meia-noite: de noite, antes de comecar, e o sono de hoje (futuro)', () => {
+  const sono = { ini: 22 + 40 / 60, fim: 5.5 }
+  expect(situacaoBloco(sono, 20)).toBe('futuro')
+  expect(situacaoBloco(sono, 14)).toBe('passado')
+  expect(situacaoBloco(sono, 14.5)).toBe('futuro')
+})
