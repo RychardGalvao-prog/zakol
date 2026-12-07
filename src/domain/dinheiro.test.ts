@@ -11,7 +11,8 @@ describe('dinheiro', () => {
     expect(lerCentavos('12')).toBe(1200)
   })
   it('recusa valores ruins', () => {
-    for (const ruim of ['', '0', '0,00', '-5', 'abc', '1,234']) expect(lerCentavos(ruim)).toBeNull()
+    for (const ruim of ['', '0', '0,00', '-5', 'abc', '1,234', '12,', 'R$']) expect(lerCentavos(ruim)).toBeNull()
+    expect(lerCentavos('99999999999999')).toBeNull()
   })
   it('formata em reais', () => {
     expect(formatarBRL(123456)).toBe('R$ 1.234,56')

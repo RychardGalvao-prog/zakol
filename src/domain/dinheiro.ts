@@ -5,6 +5,7 @@ export function lerCentavos(texto: string): Centavos | null {
   const t = texto.trim().replace(/^R\$\s*/, '')
   const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(t)
   if (!m) return null
+  if ((m[1] ?? '').replace(/\./g, '').length > 11) return null
   const inteiro = Number((m[1] ?? '').replace(/\./g, ''))
   const frac = Number((m[2] ?? '').padEnd(2, '0') || '0')
   const total = inteiro * 100 + frac

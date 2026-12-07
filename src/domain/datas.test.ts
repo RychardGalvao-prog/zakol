@@ -9,6 +9,15 @@ describe('datas', () => {
     expect(feriadosBancarios(2027)).toEqual(expect.arrayContaining(
       ['2027-01-01', '2027-02-08', '2027-02-09', '2027-03-26', '2027-05-27', '2027-11-20', '2027-12-25']))
   })
+  it('feriados de 2027 completos', () => {
+    expect(feriadosBancarios(2027).sort()).toEqual([
+      '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-26', '2027-04-21', '2027-05-01', '2027-05-27',
+      '2027-09-07', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20', '2027-12-25'])
+  })
+  it('carnaval e sexta santa nao sao dias uteis', () => {
+    expect(ehDiaUtil('2027-02-09')).toBe(false)
+    expect(ehDiaUtil('2027-03-26')).toBe(false)
+  })
   it('dia util', () => {
     expect(ehDiaUtil('2027-01-01')).toBe(false)
     expect(ehDiaUtil('2027-01-02')).toBe(false)
@@ -27,5 +36,6 @@ describe('datas', () => {
   })
   it('dias restantes', () => {
     expect(diasRestantes('2026-12-05', { inicio: '2026-12-01', fim: '2027-01-03' })).toBe(30)
+    expect(diasRestantes('2027-01-03', { inicio: '2026-12-01', fim: '2027-01-03' })).toBe(1)
   })
 })
