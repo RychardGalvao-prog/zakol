@@ -52,7 +52,7 @@ $$;
 -- ---------------------------------------------------------------------------
 -- perfis (privado, uma linha por usuario; a chave e o proprio auth.uid())
 -- ---------------------------------------------------------------------------
-create table if not exists public.perfis (
+create table public.perfis (
   id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -69,12 +69,10 @@ create table if not exists public.perfis (
 -- Gatilhos BEFORE do mesmo evento rodam em ordem alfabetica pelo nome. O prefixo
 -- "a_" garante que a guarda rode antes do carimbo: se ela descartar a linha, o
 -- carimbo nem executa.
-drop trigger if exists a_perfis_ignora_antigo on public.perfis;
 create trigger a_perfis_ignora_antigo
   before update on public.perfis
   for each row execute function public.ignora_antigo();
 
-drop trigger if exists b_perfis_toca_updated_at on public.perfis;
 create trigger b_perfis_toca_updated_at
   before insert or update on public.perfis
   for each row execute function public.toca_updated_at();
@@ -87,17 +85,14 @@ alter table public.perfis enable row level security;
 revoke all on public.perfis from anon, authenticated;
 grant select, insert, update on public.perfis to authenticated;
 
-drop policy if exists perfis_select on public.perfis;
 create policy perfis_select on public.perfis
   for select to authenticated
   using (id = (select auth.uid()));
 
-drop policy if exists perfis_insert on public.perfis;
 create policy perfis_insert on public.perfis
   for insert to authenticated
   with check (id = (select auth.uid()));
 
-drop policy if exists perfis_update on public.perfis;
 create policy perfis_update on public.perfis
   for update to authenticated
   using (id = (select auth.uid()))
