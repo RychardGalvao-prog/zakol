@@ -8,3 +8,4 @@ resumo-rychard.md
 playwright-report/
 test-results/
 *.log
+.playwright-mcp/
